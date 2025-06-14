@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Contact Form</title>
+    <link rel="stylesheet" href="css/contact.css">
+</head>
+<body>
+    <!-- Contact Section -->
+<section id="contact" class="contact-section animate-slide">
+    <div class="contact-container">
+      <div class="contact-left">
+        <h2>Contact Us</h2>
+        <p>We are available for questions, feedback, or collaboration opportunities. Let us know how we can help!</p>
+        <p>You can also contact us at<br><a href="mailto:your-aryanarihat.com">aryanarihat@gmail.com</a></p>
+        <img src="img/3d-contact.png" alt="Contact" class="contact-img" />
+      </div>
+  
+      <form class="contact-form" method="POST" action="https://formsubmit.co/aryanarihat@gmail.com">
+        <input type="text" name="name" placeholder="Your Name" required />
+        <input type="email" name="email" placeholder="Email" required />
+        <input type="tel" name="phone" placeholder="Your 10-digit Indian Number" required pattern="[0-9]{10}" />
+        <input type="text" name="subject" placeholder="Subject" />
+        <textarea name="message" rows="5" placeholder="Type your message here." required></textarea>
+  
+        <button type="submit">Send Message</button>
+      </form>
+    </div>
+  </section>
+  
+</body>
+</html>
