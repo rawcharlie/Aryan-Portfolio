@@ -2,38 +2,37 @@ import type { Metadata } from "next";
 import "./globals.css";
 import { siteConfig } from "@/config/site";
 
-const siteUrl =
-  process.env.NEXT_PUBLIC_SITE_URL ||
-  siteConfig.website ||
-  "https://aryanarihant.netlify.app";
+const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? siteConfig.website;
+const PAGE_TITLE = `${siteConfig.name} — Backend Developer & Builder`;
 
 export const metadata: Metadata = {
-  metadataBase: new URL(siteUrl),
-  title: {
-    default: `${siteConfig.name} — Software & Backend Developer`,
-    template: `%s | ${siteConfig.name}`,
-  },
+  metadataBase: new URL(SITE_URL),
+  title: PAGE_TITLE,
   description: siteConfig.description,
+  alternates: {
+    canonical: "/",
+  },
   openGraph: {
     type: "website",
-    url: "/",
+    url: SITE_URL,
     siteName: siteConfig.name,
-    title: `${siteConfig.name} — Software & Backend Developer`,
+    title: PAGE_TITLE,
     description: siteConfig.description,
     images: [
       {
-        url: "/images/og-cover.jpg",
+        url: "/images/og-preview.jpg",
         width: 1200,
         height: 630,
-        alt: `${siteConfig.name} Portfolio Preview`,
+        alt: `${siteConfig.name} — Backend Developer, Spring Boot Engineer & Builder`,
+        type: "image/jpeg",
       },
     ],
   },
   twitter: {
     card: "summary_large_image",
-    title: `${siteConfig.name} — Software & Backend Developer`,
+    title: PAGE_TITLE,
     description: siteConfig.description,
-    images: ["/images/og-cover.jpg"],
+    images: ["/images/og-preview.jpg"],
   },
 };
 

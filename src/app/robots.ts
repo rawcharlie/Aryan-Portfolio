@@ -1,7 +1,7 @@
 import type { MetadataRoute } from "next";
+import { siteConfig } from "@/config/site";
 
-const SITE_URL =
-  process.env.NEXT_PUBLIC_SITE_URL ?? "https://aryanarihant.netlify.app";
+const SITE_URL = process.env.NEXT_PUBLIC_SITE_URL ?? siteConfig.website;
 
 export default function robots(): MetadataRoute.Robots {
   return {
