@@ -57,11 +57,15 @@ export async function deliverDualFormEmails({
 }: DualDeliveryRequest): Promise<DualDeliveryResult> {
   const env = process.env;
   const ownerEmail =
-    env.CONTACT_TO_EMAIL || siteConfig.email || "aryanarihat@gmail.com";
+    env.CONTACT_TO_EMAIL?.trim() || siteConfig.email || "aryanarihat@gmail.com";
 
   // 1. Gmail SMTP or Custom SMTP via Nodemailer (delivers to both owner & visitor)
-  const gmailUser = env.GMAIL_USER?.trim();
-  const gmailPass = env.GMAIL_APP_PASSWORD?.trim();
+  const rawGmailPass = env.GMAIL_APP_PASSWORD?.trim();
+  const gmailPass = rawGmailPass ? rawGmailPass.replace(/\s+/g, "") : "";
+  const gmailUser =
+    env.GMAIL_USER?.trim() ||
+    (gmailPass ? ownerEmail : "");
+
   const smtpHost = env.SMTP_HOST?.trim();
   const smtpUser = env.SMTP_USER?.trim();
   const smtpPass = env.SMTP_PASS?.trim();
@@ -71,17 +75,20 @@ export async function deliverDualFormEmails({
     const fromEmail =
       env.CONTACT_FROM_EMAIL?.trim() || `${siteConfig.name} <${authUser}>`;
 
-    const transporter = gmailUser
-      ? nodemailer.createTransport({
-          service: "gmail",
-          auth: { user: gmailUser, pass: gmailPass },
-        })
-      : nodemailer.createTransport({
-          host: smtpHost,
-          port: Number(env.SMTP_PORT || 465),
-          secure: env.SMTP_SECURE !== "false",
-          auth: { user: smtpUser, pass: smtpPass },
-        });
+    const transporter =
+      gmailUser && gmailPass
+        ? nodemailer.createTransport({
+            host: "smtp.gmail.com",
+            port: 465,
+            secure: true,
+            auth: { user: gmailUser, pass: gmailPass },
+          })
+        : nodemailer.createTransport({
+            host: smtpHost,
+            port: Number(env.SMTP_PORT || 465),
+            secure: env.SMTP_SECURE !== "false",
+            auth: { user: smtpUser, pass: smtpPass },
+          });
 
     try {
       await Promise.all([
@@ -108,7 +115,19 @@ export async function deliverDualFormEmails({
         provider: "smtp",
         deliveredTo: { owner: true, guest: true },
       };
-    } catch {
+    } catch (err) {
+      const smtpErr = err as { code?: string; responseCode?: number };
+      console.error("SMTP email delivery failed:", smtpErr?.code, smtpErr?.responseCode);
+
+      if (smtpErr?.code === "EAUTH" || smtpErr?.responseCode === 535) {
+        return {
+          ok: false,
+          status: 502,
+          error:
+            "Gmail authentication failed. Double-check GMAIL_USER and your 16-character Google App Password (with 2-Step Verification enabled).",
+        };
+      }
+
       return {
         ok: false,
         status: 502,
@@ -118,14 +137,15 @@ export async function deliverDualFormEmails({
   }
 
   // 2. Resend API (requires verified domain sender for arbitrary guest addresses)
-  if (env.RESEND_API_KEY?.trim()) {
+  const resendKey = env.RESEND_API_KEY?.trim();
+  if (resendKey) {
     const fromEmail =
       env.CONTACT_FROM_EMAIL?.trim() ||
       `${siteConfig.name} <onboarding@resend.dev>`;
 
     try {
       const [ownerRes, guestRes] = await Promise.all([
-        sendResendEmail(env.RESEND_API_KEY.trim(), {
+        sendResendEmail(resendKey, {
           from: fromEmail,
           to: ownerEmail,
           reply_to: senderEmail,
@@ -133,7 +153,7 @@ export async function deliverDualFormEmails({
           html: ownerEmailContent.html,
           text: ownerEmailContent.text,
         }),
-        sendResendEmail(env.RESEND_API_KEY.trim(), {
+        sendResendEmail(resendKey, {
           from: fromEmail,
           to: senderEmail,
           reply_to: ownerEmail,
@@ -151,11 +171,28 @@ export async function deliverDualFormEmails({
         };
       }
 
+      console.error(
+        "Resend email delivery status:",
+        "owner=",
+        ownerRes.status,
+        "guest=",
+        guestRes.status
+      );
+
+      if (ownerRes.ok && !guestRes.ok && fromEmail.includes("onboarding@resend.dev")) {
+        return {
+          ok: false,
+          status: 502,
+          error:
+            "Resend sandbox (onboarding@resend.dev) cannot send confirmation emails to external visitor addresses. Add GMAIL_USER + GMAIL_APP_PASSWORD or verify your domain in Resend.",
+        };
+      }
+
       return {
         ok: false,
         status: 502,
         error:
-          "Failed to deliver email to both recipients. If using Resend, verify your sender domain in CONTACT_FROM_EMAIL or configure Gmail SMTP.",
+          "Failed to deliver email via Resend. Check RESEND_API_KEY and verified CONTACT_FROM_EMAIL, or configure GMAIL_USER + GMAIL_APP_PASSWORD.",
       };
     } catch {
       return {
@@ -167,9 +204,10 @@ export async function deliverDualFormEmails({
   }
 
   // 3. Optional Webhook fallback
-  if (env.CONTACT_WEBHOOK_URL?.trim()) {
+  const webhookUrl = env.CONTACT_WEBHOOK_URL?.trim();
+  if (webhookUrl) {
     try {
-      const result = await fetch(env.CONTACT_WEBHOOK_URL.trim(), {
+      const result = await fetch(webhookUrl, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
@@ -209,6 +247,6 @@ export async function deliverDualFormEmails({
     ok: false,
     status: 503,
     error:
-      "Email delivery is not configured yet. Add GMAIL_USER and GMAIL_APP_PASSWORD (or RESEND_API_KEY and CONTACT_FROM_EMAIL) in your environment variables.",
+      "Email delivery is not configured yet. Add GMAIL_USER and GMAIL_APP_PASSWORD (or RESEND_API_KEY and CONTACT_FROM_EMAIL) in your environment variables and redeploy.",
   };
 }
