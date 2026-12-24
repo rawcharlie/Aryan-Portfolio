@@ -6,7 +6,7 @@ export const siteConfig = {
   "phone": "+91 6200921348",
   "address": "Mohali, Punjab, India",
   "description": "Computer Science undergraduate and backend developer building scalable Java, Spring Boot, REST API, and Next.js applications.",
-  "website": "",
+  "website": "https://aryanarihant.netlify.app",
   "logo": "",
   "links": []
 }
