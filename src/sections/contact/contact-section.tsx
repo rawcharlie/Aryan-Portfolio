@@ -123,8 +123,8 @@ export function ContactSection({
                   Message Sent
                 </p>
                 <p className="max-w-sm text-xs leading-relaxed text-muted-foreground @2xl:text-sm">
-                  Thanks for reaching out! I&apos;ve received your message and
-                  will get back to you soon.
+                  Thanks for reaching out! I&apos;ve received your message, sent
+                  a confirmation copy to your email, and will reply soon.
                 </p>
                 <button
                   type="button"

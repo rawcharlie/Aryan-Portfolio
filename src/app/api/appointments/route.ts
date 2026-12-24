@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
-import { siteConfig } from "@/config/site";
+import { buildAppointmentEmails } from "@/lib/email-templates";
+import { deliverDualFormEmails } from "@/lib/mailer";
 
 interface AppointmentPayload {
   fullName?: unknown;
@@ -22,28 +23,6 @@ function formatDateLabel(dateKey: string): string {
     month: "long",
     day: "numeric",
     year: "numeric",
-  });
-}
-
-async function sendResendEmail(
-  apiKey: string,
-  payload: {
-    from: string;
-    to: string;
-    reply_to?: string;
-    subject: string;
-    text: string;
-  }
-) {
-  return fetch("https://api.resend.com/emails", {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      Authorization: `Bearer ${apiKey}`,
-    },
-    body: JSON.stringify(payload),
-    signal: AbortSignal.timeout(10000),
-    redirect: "error",
   });
 }
 
@@ -91,100 +70,43 @@ export async function POST(request: Request) {
   }
 
   const dateLabel = formatDateLabel(date);
-  const env = process.env;
+  const emails = buildAppointmentEmails({
+    fullName,
+    email,
+    phone,
+    description,
+    date,
+    dateLabel,
+    timeSlot,
+    timezone,
+  });
 
-  if (env.RESEND_API_KEY && env.CONTACT_FROM_EMAIL && env.CONTACT_TO_EMAIL) {
-    const ownerEmail = env.CONTACT_TO_EMAIL;
-    const fromEmail = env.CONTACT_FROM_EMAIL;
-    const detailsBlock = [
-      `Date: ${dateLabel} (${date})`,
-      `Time: ${timeSlot} (${timezone})`,
-      `Name: ${fullName}`,
-      `Email: ${email}`,
-      phone ? `Phone: ${phone}` : null,
-      description ? `Notes:\n${description}` : null,
-    ]
-      .filter(Boolean)
-      .join("\n");
-
-    try {
-      const [ownerRes, guestRes] = await Promise.all([
-        sendResendEmail(env.RESEND_API_KEY, {
-          from: fromEmail,
-          to: ownerEmail,
-          reply_to: email,
-          subject: `New Appointment: ${fullName} — ${dateLabel} (${timeSlot})`,
-          text: `You have a new appointment request:\n\n${detailsBlock}`,
-        }),
-        sendResendEmail(env.RESEND_API_KEY, {
-          from: fromEmail,
-          to: email,
-          reply_to: ownerEmail,
-          subject: `Appointment Confirmed with ${siteConfig.name} — ${dateLabel}`,
-          text: `Hi ${fullName},\n\nYour appointment with ${siteConfig.name} has been booked.\n\n${detailsBlock}\n\nLooking forward to speaking with you!`,
-        }),
-      ]);
-
-      if (ownerRes.ok && guestRes.ok) {
-        return NextResponse.json({
-          ok: true,
-          deliveredTo: { owner: true, guest: true },
-        });
-      }
-      return NextResponse.json(
-        { error: "Failed to deliver confirmation emails." },
-        { status: 502 }
-      );
-    } catch {
-      return NextResponse.json(
-        { error: "Email delivery service timed out or failed." },
-        { status: 502 }
-      );
-    }
-  }
-
-  if (env.CONTACT_WEBHOOK_URL) {
-    try {
-      const result = await fetch(env.CONTACT_WEBHOOK_URL, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          type: "appointment",
-          fullName,
-          email,
-          phone,
-          description,
-          date,
-          dateLabel,
-          timeSlot,
-          timezone,
-        }),
-        signal: AbortSignal.timeout(10000),
-        redirect: "error",
-      });
-      if (result.ok) {
-        return NextResponse.json({
-          ok: true,
-          deliveredTo: { owner: true, guest: true },
-        });
-      }
-      return NextResponse.json(
-        { error: "Appointment webhook delivery failed." },
-        { status: 502 }
-      );
-    } catch {
-      return NextResponse.json(
-        { error: "Appointment webhook delivery failed." },
-        { status: 502 }
-      );
-    }
-  }
-
-  return NextResponse.json(
-    {
-      error:
-        "Email delivery is not configured yet. Add RESEND_API_KEY, CONTACT_FROM_EMAIL, and CONTACT_TO_EMAIL (or CONTACT_WEBHOOK_URL) in .env.local.",
+  const delivery = await deliverDualFormEmails({
+    senderEmail: email,
+    ownerEmailContent: emails.owner,
+    senderEmailContent: emails.sender,
+    webhookPayload: {
+      type: "appointment",
+      fullName,
+      email,
+      phone,
+      description,
+      date,
+      dateLabel,
+      timeSlot,
+      timezone,
     },
-    { status: 503 }
-  );
+  });
+
+  if (!delivery.ok) {
+    return NextResponse.json(
+      { error: delivery.error },
+      { status: delivery.status }
+    );
+  }
+
+  return NextResponse.json({
+    ok: true,
+    deliveredTo: delivery.deliveredTo,
+  });
 }

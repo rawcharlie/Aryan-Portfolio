@@ -1,4 +1,6 @@
 import { NextResponse } from "next/server";
+import { buildContactEmails } from "@/lib/email-templates";
+import { deliverDualFormEmails } from "@/lib/mailer";
 
 interface ContactPayload {
   name?: unknown;
@@ -21,7 +23,10 @@ export async function POST(request: Request) {
     );
   }
 
-  if (!body || typeof body !== "object") return NextResponse.json({error:"Invalid payload"},{status:400});
+  if (!body || typeof body !== "object") {
+    return NextResponse.json({ error: "Invalid payload." }, { status: 400 });
+  }
+
   const name = typeof body.name === "string" ? body.name.trim() : "";
   const email = typeof body.email === "string" ? body.email.trim() : "";
   const subject = typeof body.subject === "string" ? body.subject.trim() : "";
@@ -38,27 +43,64 @@ export async function POST(request: Request) {
   }
 
   const env = process.env;
-  let url = env.CONTACT_WEBHOOK_URL;
-  const headers: Record<string,string> = {"Content-Type":"application/json"};
-  let data: Record<string,string> = subject ? {name,email,subject,message} : {name,email,message};
-  if(env.CONTACT_PROVIDER==="resend"){
-    url=undefined;
-    if(env.RESEND_API_KEY && env.CONTACT_FROM_EMAIL && env.CONTACT_TO_EMAIL){
-      url="https://api.resend.com/emails";
-      headers.Authorization="Bearer "+env.RESEND_API_KEY;
-      data={from:env.CONTACT_FROM_EMAIL,to:env.CONTACT_TO_EMAIL,reply_to:email,subject:subject ? `Website inquiry: ${subject}` : "Website inquiry",text:name+" via "+email+(subject ? `\nSubject: ${subject}` : "")+"\n\n"+message};
+  if (env.CONTACT_PROVIDER === "supabase") {
+    if (!env.SUPABASE_URL || !env.SUPABASE_SECRET_KEY) {
+      return NextResponse.json(
+        { error: "Contact delivery is not configured" },
+        { status: 503 }
+      );
     }
-  } else if(env.CONTACT_PROVIDER==="supabase"){
-    url=undefined;
-    if(env.SUPABASE_URL && env.SUPABASE_SECRET_KEY){
-      url=env.SUPABASE_URL+"/rest/v1/inquiries";
-      headers.apikey=env.SUPABASE_SECRET_KEY;
+    try {
+      const result = await fetch(`${env.SUPABASE_URL}/rest/v1/inquiries`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          apikey: env.SUPABASE_SECRET_KEY,
+        },
+        body: JSON.stringify(
+          subject ? { name, email, subject, message } : { name, email, message }
+        ),
+        signal: AbortSignal.timeout(10000),
+        redirect: "error",
+      });
+      if (result.ok) {
+        return NextResponse.json({ ok: true });
+      }
+      return NextResponse.json({ error: "Delivery failed" }, { status: 502 });
+    } catch {
+      return NextResponse.json({ error: "Delivery failed" }, { status: 502 });
     }
   }
-  if (!url) return NextResponse.json({error:"Contact delivery is not configured"},{status:503});
-  try {
-    const result = await fetch(url,{method:"POST",headers,body:JSON.stringify(data),signal:AbortSignal.timeout(10000),redirect:"error"});
-    if (result.ok) return NextResponse.json({ok:true});
-  } catch { /* Report delivery failures without exposing configuration. */ }
-  return NextResponse.json({error:"Delivery failed"},{status:502});
+
+  const emails = buildContactEmails({
+    name,
+    email,
+    subject,
+    message,
+  });
+
+  const delivery = await deliverDualFormEmails({
+    senderEmail: email,
+    ownerEmailContent: emails.owner,
+    senderEmailContent: emails.sender,
+    webhookPayload: {
+      type: "contact",
+      name,
+      email,
+      subject,
+      message,
+    },
+  });
+
+  if (!delivery.ok) {
+    return NextResponse.json(
+      { error: delivery.error },
+      { status: delivery.status }
+    );
+  }
+
+  return NextResponse.json({
+    ok: true,
+    deliveredTo: delivery.deliveredTo,
+  });
 }
