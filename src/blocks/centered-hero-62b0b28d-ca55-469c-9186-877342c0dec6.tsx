@@ -13,14 +13,14 @@ export default function Block() {
     >
       <SplitHero
         image={{
-          src: "",
+          src: "/images/hero-portrait.png",
           alt: `${siteConfig.name} portrait`,
           cutout: true,
         }}
         greeting={"Hi There, I'm"}
         title={siteConfig.name}
         typingRoles={[
-          "Software Developer",
+          "Backend Developer",
           "Spring Boot Engineer",
           "Builder & Investor",
         ]}

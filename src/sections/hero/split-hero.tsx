@@ -62,7 +62,7 @@ export function SplitHero({
 
       <div className="relative mx-auto grid w-full max-w-6xl flex-1 items-center px-4 pt-4 pb-6 @2xl:grid-cols-[minmax(0,0.98fr)_minmax(0,1.02fr)] @2xl:gap-10 @2xl:px-8 @2xl:py-0">
         {/* Left section: Professional portrait (top centerpiece on mobile employer card) */}
-        <div className="relative z-0 mx-auto flex h-[320px] w-full max-w-[340px] items-end justify-center @sm:h-[390px] @2xl:h-full @2xl:min-h-[100svh] @2xl:max-w-[460px] @2xl:self-end @2xl:pt-14">
+        <div className="relative z-0 mx-auto flex h-[430px] w-full max-w-[360px] items-end justify-center @sm:h-[470px] @2xl:h-full @2xl:min-h-[100svh] @2xl:max-w-[540px] @2xl:self-end @2xl:pt-4">
           {showImage ? (
             <div
               className={cn(
@@ -76,8 +76,8 @@ export function SplitHero({
                 fill
                 preload
                 loading="eager"
-                unoptimized={src.startsWith("http")}
-                sizes="(max-width: 768px) 360px, 460px"
+                unoptimized
+                sizes="(max-width: 768px) 360px, 540px"
                 className={cn(
                   isCutout
                     ? "object-contain object-bottom"
@@ -114,7 +114,7 @@ export function SplitHero({
         </div>
 
         {/* Right section on desktop / Overlapping frosted employer card on mobile */}
-        <div className="relative z-10 mx-auto -mt-24 w-full max-w-md rounded-2xl border border-border/80 bg-surface-elevated/88 px-5 py-6 shadow-lg backdrop-blur-md @sm:-mt-32 @sm:px-6 @sm:py-8 @2xl:mt-0 @2xl:max-w-none @2xl:rounded-none @2xl:border-0 @2xl:bg-transparent @2xl:px-0 @2xl:py-16 @2xl:pl-6 @2xl:shadow-none @2xl:backdrop-blur-none">
+        <div className="relative z-10 mx-auto -mt-[225px] w-full max-w-md rounded-2xl border border-border/80 bg-surface-elevated/82 px-5 py-7 shadow-lg backdrop-blur-md @sm:-mt-[250px] @sm:px-6 @sm:py-8 @2xl:mt-0 @2xl:max-w-none @2xl:rounded-none @2xl:border-0 @2xl:bg-transparent @2xl:px-0 @2xl:py-16 @2xl:pl-6 @2xl:shadow-none @2xl:backdrop-blur-none">
           <CenteredHero
             {...heroProps}
             embedded

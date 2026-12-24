@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Image from "next/image";
 import { motion, useReducedMotion } from "motion/react";
 import { ArrowLeft, ArrowRight } from "lucide-react";
 
@@ -107,15 +108,17 @@ export function ProjectDeck({
                 }}
               >
                 {project.image ? (
-                  <div
-                    className="absolute inset-0 bg-cover bg-center"
-                    style={{
-                      backgroundImage:
-                        "linear-gradient(transparent, #000b), url(" +
-                        JSON.stringify(project.image) +
-                        ")",
-                    }}
-                  />
+                  <div className="absolute inset-0">
+                    <Image
+                      src={project.image}
+                      alt={project.title}
+                      fill
+                      unoptimized
+                      sizes="(max-width: 768px) 92vw, 560px"
+                      className="object-cover"
+                    />
+                    <div className="absolute inset-0 bg-gradient-to-t from-black/85 via-black/30 to-black/20" />
+                  </div>
                 ) : (
                   <svg
                     aria-hidden="true"

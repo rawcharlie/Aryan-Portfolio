@@ -14,22 +14,34 @@ const PROJECT_GROUPS: ProjectGroup[] = [
     image: "",
     items: [
       {
-        title: "Upstox Portfolio Tracker",
-        category: "Backend • Spring Boot automation utility",
+        title: "Automated Upstox Portfolio Tracker",
+        category: "Backend - Financial Automation",
         description:
-          "Automated backend utility built with Spring Boot to track holdings, sync market updates, and monitor portfolio performance.",
+          "Java-based portfolio tracking utility with Spring, Upstox API and Excel integration.",
+        image: "/images/projects/upstox-tracker.jpg",
+        alt: "Automated Upstox Portfolio Tracker cover illustration",
+        href: "https://github.com/rawcharlie",
+        linkLabel: "View Project",
       },
       {
         title: "WebCraft-UI",
         category: "Freelancing Utility Tool",
         description:
           "A modular UI utility and component workflow built to speed up client and freelance web delivery.",
+        image: "/images/projects/webcraft-ui.jpg",
+        alt: "WebCraft-UI modular component system cover illustration",
+        href: "https://github.com/rawcharlie",
+        linkLabel: "View Project",
       },
       {
-        title: "Portfolio Engine",
-        category: "Personal Web Platform",
+        title: "Investment Risk Analyzer",
+        category: "Console Based Investment Calculator",
         description:
-          "Scroll-choreographed Next.js portfolio featuring layered section transitions and interactive card decks.",
+          "Investment analysis tool to evaluate potential risks, compare investment returns and make informed decisions.",
+        image: "/images/projects/risk-analyzer.jpg",
+        alt: "Investment Risk Analyzer risk-return curve cover illustration",
+        href: "https://github.com/rawcharlie",
+        linkLabel: "View Project",
       },
     ],
   },

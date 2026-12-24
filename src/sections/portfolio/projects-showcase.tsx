@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useId, useRef } from "react";
+import Image from "next/image";
 import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { ArrowUpRight } from "lucide-react";
 import { cn } from "@/lib/utils";
@@ -191,16 +192,16 @@ export function ProjectsShowcase({
                 >
                   <div className="relative aspect-[16/10] w-full overflow-hidden bg-black/30">
                     {item.image ? (
-                      <div
+                      <Image
+                        src={item.image}
+                        alt={item.alt || item.title}
+                        fill
+                        unoptimized
+                        sizes="(max-width: 768px) 84vw, 380px"
                         className={cn(
-                          "absolute inset-0 bg-cover bg-center transition-transform duration-500",
+                          "object-cover transition-transform duration-500",
                           isFocused ? "scale-105" : "scale-100"
                         )}
-                        style={{
-                          backgroundImage: `url(${JSON.stringify(item.image)})`,
-                        }}
-                        role={item.alt ? "img" : undefined}
-                        aria-label={item.alt || undefined}
                       />
                     ) : (
                       <Poster index={idx + groupIndex} />

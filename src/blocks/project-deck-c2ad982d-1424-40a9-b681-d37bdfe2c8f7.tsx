@@ -19,7 +19,7 @@ const SKILLS: SkillGroup[] = [
       "REST APIs & Automation",
       "UI Systems",
     ],
-    image: "",
+    image: "/images/skills/development.jpg",
   },
   {
     title: "Investing",
@@ -34,7 +34,7 @@ const SKILLS: SkillGroup[] = [
       "Broker API Integrations",
       "Long-Term Allocation",
     ],
-    image: "",
+    image: "/images/skills/investing.jpg",
   },
   {
     title: "Editing",
@@ -49,7 +49,7 @@ const SKILLS: SkillGroup[] = [
       "Motion & Titles",
       "Short-Form Formats",
     ],
-    image: "",
+    image: "/images/skills/editing.jpg",
   },
 ]
 
