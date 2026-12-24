@@ -52,7 +52,9 @@ export async function POST(request: Request) {
   const timeSlot =
     typeof body.timeSlot === "string" ? body.timeSlot.trim() : "";
   const timezone =
-    typeof body.timezone === "string" ? body.timezone.trim() : "Local time";
+    typeof body.timezone === "string" && body.timezone.trim()
+      ? body.timezone.trim()
+      : "Local time";
 
   if (
     !fullName ||
