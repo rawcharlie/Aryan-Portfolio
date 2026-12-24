@@ -1,0 +1,76 @@
+{
+  "version": 2,
+  "dependencies": [
+    "clsx",
+    "lucide-react",
+    "motion",
+    "tailwind-merge"
+  ],
+  "scope": "264d58a3-823e-4dbf-9066-3dd869f8c8bb-page",
+  "project": "Aryan Arihant",
+  "blocks": [
+    {
+      "id": "pill-navbar",
+      "revision": "2026-12-23"
+    },
+    {
+      "id": "centered-hero",
+      "revision": "2026-12-19"
+    },
+    {
+      "id": "work-showcase",
+      "revision": "2026-12-23"
+    },
+    {
+      "id": "project-deck",
+      "revision": "2026-12-23"
+    }
+  ],
+  "files": [
+    "src/blocks/pill-navbar-73fe42b7-cdd4-44ec-ba21-9db39f48e32b.tsx",
+    "src/blocks/centered-hero-62b0b28d-ca55-469c-9186-877342c0dec6.tsx",
+    "src/blocks/work-showcase-3862253b-df2c-4395-ab33-b1b031e3e2d7.tsx",
+    "src/blocks/project-deck-c2ad982d-1424-40a9-b681-d37bdfe2c8f7.tsx",
+    "src/config/site.ts",
+    "src/app/page.tsx",
+    "src/components/navigation/pill-navbar.tsx",
+    "src/sections/hero/centered-hero.tsx",
+    "src/lib/utils.ts",
+    "src/components/ui/badge.tsx",
+    "src/sections/portfolio/work-showcase.tsx",
+    "src/components/ui/project-deck.tsx",
+    "src/app/layout.tsx",
+    "src/app/globals.css"
+  ],
+  "issues": [
+    "Add a search description",
+    "Set the public site URL",
+    "Replace sample copy and media",
+    "Verify rights to assets",
+    "Test phone, email and links",
+    "Check mobile and keyboard navigation",
+    "Confirm forms reach the client",
+    "Connect required providers",
+    "Review page title and search metadata",
+    "Run a production build"
+  ],
+  "hashes": {
+    "src/blocks/pill-navbar-73fe42b7-cdd4-44ec-ba21-9db39f48e32b.tsx": "2413a7a94088062c42c106c29eddcc71718084810be90bdf21b45f109be9c39e",
+    "src/blocks/centered-hero-62b0b28d-ca55-469c-9186-877342c0dec6.tsx": "1c04698651c6251d4b5f2f42651b964d25d26d4bdcd67fa39bec3aa7a3f8de97",
+    "src/blocks/work-showcase-3862253b-df2c-4395-ab33-b1b031e3e2d7.tsx": "3cb9fad955d86179e637e406d7166606890b23e685f0ea6b74dac35fe356eb3d",
+    "src/blocks/project-deck-c2ad982d-1424-40a9-b681-d37bdfe2c8f7.tsx": "15d6a51d30a8f3f2ecf4efa16f3af3ab09c6c0fdab1dafb5fc06c5951538c23a",
+    "src/config/site.ts": "a6961a87e12de1b48902daa33aace2731974195ec6e850d757b17af6676ff899",
+    "src/app/page.tsx": "3b18bffbc75079d101f145828edb0755bff04e9309581d3af5afc4e384baed94",
+    "src/components/navigation/pill-navbar.tsx": "5a478894550a28f1ac98560135829031fde2970f98196752fbd43acdd4c034b4",
+    "src/sections/hero/centered-hero.tsx": "491f0125d0db79daf80ae0a1ee1d23b0d18b084be431d50c82cca50f32c53ab1",
+    "src/lib/utils.ts": "d1f1e0d62cb8d8d1e04c26e14de842d8a151f75812d81b046c65b5d1fe8e4b27",
+    "src/components/ui/badge.tsx": "06c1726f20300dca713d55217de99a798d49d94ebfe94db10fb90d18e0f9ad96",
+    "src/sections/portfolio/work-showcase.tsx": "bca9f8c4724e659132d1372045ad819dbc90b561dd9c999a33d722a996ec08b9",
+    "src/components/ui/project-deck.tsx": "b04ee4bd448acb290bd86e4a7c1772bf1f48f8718413fd37692b444a6a698dd2",
+    "src/app/layout.tsx": "06e8546d4337f6531890abfa5b2d86b682a82e1cd67dd4c7e7a1be7d638d7557",
+    "src/app/globals.css": "6ed7ed4f8c1168c5eb7061c27d8e9339c9658d0ec58cc1b5499378e66c8fbf77"
+  },
+  "studioAnchors": [
+    "3862253b-df2c-4395-ab33-b1b031e3e2d7"
+  ]
+}
