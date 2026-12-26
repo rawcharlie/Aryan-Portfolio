@@ -6,43 +6,21 @@ import type { CircularGalleryItem } from "@/components/ui/circular-gallery"
 
 const EDITED_CLIPS: AccordionGalleryItem[] = [
   {
-    title: "Cinematic Tech Breakdown",
-    category: "Short-Form Edit",
-    duration: "0:48",
-    description:
-      "Fast-paced storytelling edit combining crisp motion callouts, sound design, and color grading.",
-    href: "#contact",
-    linkLabel: "Request Reel",
+    title: "Edit 01",
+    video: "/1rPUSXRgJUiVLgbMQlz2DvzIEvCJILIDU.mp4",
+    href: "https://drive.google.com/file/d/1rPUSXRgJUiVLgbMQlz2DvzIEvCJILIDU/view?usp=drive_link",
   },
   {
-    title: "Product Launch Teaser",
-    category: "Motion & Pacing",
-    duration: "1:12",
-    description:
-      "Rhythm-driven product showcase cut to beat transitions with clean typography overlays.",
-    href: "#contact",
-    linkLabel: "Request Reel",
+    title: "Edit 02",
+    video: "/1_R8aEBjOXZBtk1gr8BB8XYugRmzUcKW4.mp4",
+    href: "https://drive.google.com/file/d/1_R8aEBjOXZBtk1gr8BB8XYugRmzUcKW4/view?usp=drive_link",
   },
   {
-    title: "Market Insights Recap",
-    category: "Visual Storytelling",
-    duration: "0:55",
-    description:
-      "Data and chart animations paired with clean narrative pacing for high retention.",
-    href: "#contact",
-    linkLabel: "Request Reel",
-  },
-  {
-    title: "Event Highlight Cut",
-    category: "Color & Audio",
-    duration: "1:30",
-    description:
-      "Hackathon and campus club recap edited with multi-cam cuts and balanced ambient audio.",
-    href: "#contact",
-    linkLabel: "Request Reel",
+    title: "Edit 03",
+    video: "/1xqEQgIjy1NcRcfS1QmS7XdHH4cCi2xkJ.mp4",
+    href: "https://drive.google.com/file/d/1xqEQgIjy1NcRcfS1QmS7XdHH4cCi2xkJ/view?usp=drive_link",
   },
 ]
-
 const SOCIAL_POSTS: CircularGalleryItem[] = [
   {
     title: "Khir Ganga Ridge",
@@ -104,3 +82,4 @@ export default function Block() {
     </ScrollCurtain>
   )
 }
+

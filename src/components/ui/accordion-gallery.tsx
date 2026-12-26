@@ -2,16 +2,14 @@
 
 import { ArrowUpRight, Film } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { Poster } from "@/sections/portfolio/work-showcase";
+import { useInView } from "framer-motion";
+import { useRef } from "react";
 
 export interface AccordionGalleryItem {
   title: string;
-  category: string;
-  duration?: string;
-  description: string;
-  image?: string;
-  href?: string;
-  linkLabel?: string;
+  href: string;
+  video: string;
+
 }
 
 export interface AccordionGalleryProps {
@@ -25,27 +23,31 @@ export function AccordionGallery({
   activeIndex,
   onSelectIndex,
 }: AccordionGalleryProps) {
+  const gallery = useRef<HTMLDivElement>(null);
+  const visible = useInView(gallery, { amount: 0.5 });
   if (!items.length) return null;
   const safeIndex = items[activeIndex] ? activeIndex : 0;
 
   return (
     <div
+      ref={gallery}
       role="region"
       aria-label="Edited clips accordion gallery"
       className="flex h-[340px] w-full flex-col gap-2 @sm:h-[380px] @2xl:h-[400px] @2xl:flex-row @2xl:gap-3"
     >
       {items.map((item, idx) => {
         const isActive = idx === safeIndex;
-        const isExternal = Boolean(item.href?.startsWith("http"));
+
 
         return (
           <div
             key={item.title}
-            role="button"
-            tabIndex={0}
-            aria-expanded={isActive}
-            onClick={() => onSelectIndex(idx)}
+            role={isActive ? "group" : "button"}
+            tabIndex={isActive ? -1 : 0}
+            aria-label={item.title}
+            onClick={() => !isActive && onSelectIndex(idx)}
             onKeyDown={(e) => {
+              if (isActive) return;
               if (e.key === "Enter" || e.key === " ") {
                 e.preventDefault();
                 onSelectIndex(idx);
@@ -58,82 +60,27 @@ export function AccordionGallery({
                 : "flex-[0.8] hover:flex-[1.05] hover:border-white/25"
             )}
           >
-            {/* Background visual */}
-            <div
-              className={cn(
-                "absolute inset-0 transition-transform duration-700",
-                isActive ? "scale-100" : "scale-110 opacity-75"
-              )}
-            >
-              {item.image ? (
-                <div
-                  className="absolute inset-0 bg-cover bg-center"
-                  style={{
-                    backgroundImage: `url(${JSON.stringify(item.image)})`,
-                  }}
-                />
-              ) : (
-                <Poster index={idx} />
-              )}
-              <div
-                className={cn(
-                  "absolute inset-0 transition-opacity duration-500",
-                  isActive
-                    ? "bg-gradient-to-t from-black/90 via-black/45 to-black/20"
-                    : "bg-black/60"
-                )}
-              />
-            </div>
-
-            {/* Expanded content */}
-            <div
-              className={cn(
-                "relative z-10 flex h-full w-full flex-col justify-between p-4 transition-opacity duration-300 @2xl:p-6",
-                isActive
-                  ? "opacity-100"
-                  : "pointer-events-none opacity-0"
-              )}
-            >
-              <div className="flex items-center justify-between gap-2">
-                <span className="inline-flex items-center gap-1.5 rounded-full bg-white/15 px-2.5 py-1 text-[11px] font-medium text-white backdrop-blur-sm">
-                  <Film className="size-3" aria-hidden="true" />
-                  <span>{item.category}</span>
-                </span>
-                {item.duration && (
-                  <span className="rounded-full bg-black/60 px-2.5 py-1 font-mono text-[11px] text-white/90 backdrop-blur-sm">
-                    {item.duration}
-                  </span>
-                )}
-              </div>
-
-              <div className="flex flex-col gap-2.5 @2xl:flex-row @2xl:items-end @2xl:justify-between">
-                <div className="max-w-lg space-y-1">
-                  <span className="font-mono text-[11px] text-white/65">
-                    {String(idx + 1).padStart(2, "0")}
-                  </span>
-                  <h3 className="text-lg font-semibold tracking-tight text-white @2xl:text-2xl">
-                    {item.title}
-                  </h3>
-                  <p className="line-clamp-2 text-xs leading-relaxed text-white/80 @2xl:text-sm">
-                    {item.description}
-                  </p>
+            {isActive && (
+              <div className="absolute inset-0 flex cursor-default flex-col bg-black">
+                <div className="min-h-0 flex-1">
+                  {visible && (
+                    <video
+                      className="h-full w-full object-contain"
+                      src={item.video}
+                      aria-label={item.title}
+                      muted autoPlay playsInline loop controls
+                    />
+                  )}
                 </div>
-
-                {item.href && (
-                  <a
-                    href={item.href}
-                    target={isExternal ? "_blank" : undefined}
-                    rel={isExternal ? "noreferrer noopener" : undefined}
-                    onClick={(e) => e.stopPropagation()}
-                    className="inline-flex w-fit shrink-0 items-center gap-1.5 rounded-full bg-white px-4 py-2 text-xs font-semibold text-[#171719] shadow-sm transition-transform hover:scale-[1.03] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
-                  >
-                    <span>{item.linkLabel || "Watch Clip"}</span>
-                    <ArrowUpRight className="size-3.5" aria-hidden="true" />
+                <div className="flex items-center justify-between px-4 py-2 text-xs text-white">
+                  <span className="flex items-center gap-2"><Film size={14} />{item.title}</span>
+                  <a href={item.href} target="_blank" rel="noopener noreferrer"
+                    className="flex items-center gap-1 hover:underline">
+                    Open in Drive <ArrowUpRight size={14} />
                   </a>
-                )}
+                </div>
               </div>
-            </div>
-
+            )}
             {/* Collapsed strip label */}
             <div
               className={cn(
@@ -155,3 +102,4 @@ export function AccordionGallery({
     </div>
   );
 }
+
