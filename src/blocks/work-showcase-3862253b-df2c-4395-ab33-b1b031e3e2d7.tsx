@@ -30,7 +30,7 @@ const PROJECT_GROUPS: ProjectGroup[] = [
           "A modular UI utility and component workflow built to speed up client and freelance web delivery.",
         image: "/images/projects/webcraft-ui.jpg",
         alt: "WebCraft-UI modular component system cover illustration",
-        href: "https://github.com/rawcharlie/Web-Template",
+        href: "https://webcraft-ui.netlify.app/",
         linkLabel: "View Project",
       },
       {
@@ -40,7 +40,7 @@ const PROJECT_GROUPS: ProjectGroup[] = [
           "A Java calculator for exploring how investments grow with compound interest.",
         image: "/images/projects/risk-analyzer.jpg",
         alt: "Compound Calculator risk-return curve cover illustration",
-        href: "https://github.com/rawcharlie/Compound-Calculator",
+        href: "https://rawcharlie.github.io/Investment-Calculator/",
         linkLabel: "View Project",
       },
     ],
